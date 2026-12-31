@@ -28,7 +28,7 @@ import { toast } from '@renderer/services/toast'
 import { compareResourceOrderKey } from '@renderer/utils/chat/resourceListBase'
 import { applyOptimisticOrder } from '@renderer/utils/resourceEntity'
 import { cn } from '@renderer/utils/style'
-import { isProtectedBuiltinAgentRole } from '@shared/ai/builtinAgent'
+import { isDeletableAgentRole } from '@shared/ai/builtinAgent'
 import { type AgentEntity, AgentTypeSchema } from '@shared/data/api/schemas/agents'
 
 type MinimalAgentListSource = Pick<AgentSessionsSource, 'sessions' | 'isFullyLoaded' | 'reload'>
@@ -160,9 +160,8 @@ export function MinimalAgentList({
                   enabled: !opening,
                   run: () => onOpenSessionList(agent.id)
                 },
-                ...(isProtectedBuiltinAgentRole(agent.configuration?.builtin_role)
-                  ? []
-                  : [
+                ...(isDeletableAgentRole(agent.configuration?.builtin_role)
+                  ? [
                       { type: 'separator' as const },
                       {
                         type: 'command' as const,
@@ -172,7 +171,8 @@ export function MinimalAgentList({
                         enabled: !opening && deletingAgentId === null,
                         run: () => void handleDeleteAgent(agent.id)
                       }
-                    ])
+                    ]
+                  : [])
               ]}>
               <button
                 type="button"
