@@ -536,6 +536,8 @@ export interface PreferenceSchemas {
     // target-key-definitions/complex/complex
     'feature.interpretation.caption.text_opacity': number
     // target-key-definitions/complex/complex
+    'feature.interpretation.caption.width': number | null
+    // target-key-definitions/complex/complex
     'feature.interpretation.engine': string | null
     // target-key-definitions/complex/complex
     'feature.interpretation.languages': PreferenceTypes.InterpretationLanguagePair
@@ -1107,6 +1109,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'feature.interpretation.caption.lines': 2,
     'feature.interpretation.caption.preset': 'dark',
     'feature.interpretation.caption.text_opacity': 100,
+    'feature.interpretation.caption.width': null,
     'feature.interpretation.engine': null,
     'feature.interpretation.languages': { first: 'zh', second: 'en', twoWay: true },
     'feature.local_model.chat_settings': {  },
@@ -1291,7 +1294,7 @@ export const preferenceSensitivity = {
 
 /**
  * 生成统计:
- * - 总配置项: 408
+ * - 总配置项: 409
  * - electronStore项: 2
  * - redux项: 173
  * - localStorage项: 0

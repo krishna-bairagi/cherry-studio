@@ -456,6 +456,14 @@ describe('CaptionWindow', () => {
       expect(captionIpc.requestsTo('ai.interpretation.session.set_directions')).toEqual([
         { sessionId: SESSION, directions: [{ source: 'ja', target: 'zh' }] }
       ])
+      // The next session starts with them.
+      await waitFor(() =>
+        expect(storedPreferences.read('feature.interpretation.languages')).toEqual({
+          first: 'ja',
+          second: 'zh',
+          twoWay: false
+        })
+      )
     })
 
     it('keeps the focus on the language button during the change, without another choice', async () => {
@@ -479,6 +487,7 @@ describe('CaptionWindow', () => {
       await user.click(button(/^Languages/))
       await user.click(await screen.findByRole('menuitemradio', { name: 'Japanese → Chinese' }))
       expect(status()).toBe(i18n.t('interpretation.error.language_unsupported'))
+      expect(storedPreferences.read('feature.interpretation.languages')).toMatchObject({ first: 'zh', second: 'en' })
       expect(groups()).toEqual(['Hi'])
       await act(() => vi.advanceTimersByTimeAsync(6_100))
       expect(status()).toBe('')

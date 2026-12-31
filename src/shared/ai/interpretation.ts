@@ -18,6 +18,8 @@ export type InterpretationEngineIdentity = InterpretationEngineLocation & {
   readonly id: string
   /** Shown to people as it is, like the name of a service. */
   readonly name: string
+  /** Plays a script and does not listen. Only a development build has such an engine. */
+  readonly demo?: 'conversation' | 'failure'
 }
 
 export type InterpretationEngineStatus = 'ready' | 'needs-download' | 'needs-key' | 'unsupported'
@@ -32,8 +34,6 @@ export type InterpretationEngineInfo = InterpretationEngineIdentity & {
   readonly hotwords: boolean
   /** Labels segments with a speaker. */
   readonly speakers: boolean
-  /** Plays a script and does not listen. Only a development build has such an engine. */
-  readonly demo?: 'conversation' | 'failure'
   readonly status: InterpretationEngineStatus
 }
 
@@ -121,6 +121,26 @@ export type InterpretationSessionEvent = { readonly sequence: number; readonly s
   | { readonly type: 'listening'; readonly listening: InterpretationListeningState }
   | { readonly type: 'gap'; readonly gap: InterpretationGap }
 )
+
+/** In the pixels of the desktop, which all displays share. */
+export interface ScreenRect {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/** Where the captions appear, also while no session runs. */
+export interface CaptionPlace {
+  /** The part of the display that windows can cover. */
+  readonly workArea: ScreenRect
+  /** The box as last placed. The captions have a height of their own and keep its centre and its outer edge. */
+  readonly anchor: ScreenRect
+  /** In percent of the work area. Null for the usual width. */
+  readonly width: number | null
+  /** Whether someone moved the captions. Otherwise they appear on the display with the pointer. */
+  readonly moved: boolean
+}
 
 /** Where the main process put the caption window. Sizes are in the window's CSS pixels. */
 export interface CaptionWindowPlacement {

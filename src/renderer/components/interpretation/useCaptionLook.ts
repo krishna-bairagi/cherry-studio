@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 
 import { useMultiplePreferences } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
+import { DefaultPreferences } from '@shared/data/preference/preferenceSchemas'
+import type { InterpretationCaptionPreset } from '@shared/data/preference/preferenceTypes'
 
-import { type CaptionLook, limitLook } from './captionStyle'
+import { type CaptionLook, limitLook, presetLook } from './captionStyle'
 
 const logger = loggerService.withContext('InterpretationCaption')
 
@@ -15,6 +17,17 @@ const LOOK_KEYS = {
   textOpacity: 'feature.interpretation.caption.text_opacity',
   backgroundOpacity: 'feature.interpretation.caption.background_opacity'
 } as const satisfies Record<keyof CaptionLook, string>
+
+/** What a reset returns to. The opacities belong to the preset. */
+export function defaultLook(preset: InterpretationCaptionPreset): CaptionLook {
+  const defaults = DefaultPreferences.default
+  return {
+    content: defaults[LOOK_KEYS.content],
+    size: defaults[LOOK_KEYS.size],
+    lines: defaults[LOOK_KEYS.lines],
+    ...presetLook(preset)
+  }
+}
 
 export interface CaptionLookControls {
   readonly look: CaptionLook

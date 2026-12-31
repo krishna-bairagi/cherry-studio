@@ -14,6 +14,7 @@ import {
   PopoverTrigger
 } from '@cherrystudio/ui'
 import type { CaptionSession } from '@renderer/components/interpretation/captionSession'
+import { engineName } from '@renderer/components/interpretation/engineName'
 import type { CaptionLookControls } from '@renderer/components/interpretation/useCaptionLook'
 import { cn } from '@renderer/utils/style'
 import type { InterpretationDirection, InterpretationSessionState } from '@shared/ai/interpretation'
@@ -174,17 +175,22 @@ const ToolButton: FC<Omit<ComponentProps<typeof Button>, 'children'> & { icon: L
   </Button>
 )
 
-/** Always visible with the toolbar: people have to know whether their audio leaves this computer. */
+/**
+ * Always visible with the toolbar: people have to know whether their audio leaves this computer. A demo hears no
+ * audio, so it says that it is one.
+ */
 const AudioDestination: FC<{ session: CaptionSession; engine: ActiveState['engine'] }> = ({ session, engine }) => {
   const { t } = useTranslation()
   const Icon = engine.kind === 'cloud' ? Cloud : Laptop
   return (
-    <div className="flex items-center gap-1.5 text-muted-foreground" title={engine.name}>
+    <div className="flex items-center gap-1.5 text-muted-foreground" title={engineName(engine, t)}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="truncate">
-        {engine.kind === 'cloud'
-          ? t('interpretation.caption.audio.cloud', { service: engine.service })
-          : t('interpretation.caption.audio.local')}
+        {engine.demo
+          ? engineName(engine, t)
+          : engine.kind === 'cloud'
+            ? t('interpretation.caption.audio.cloud', { service: engine.service })
+            : t('interpretation.caption.audio.local')}
       </span>
       <span aria-hidden="true">·</span>
       <span className="tabular-nums">{formatDuration(useElapsedMs(session))}</span>
