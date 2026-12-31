@@ -2,14 +2,24 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  captionIpc,
+  CLOCK,
+  segment,
+  SESSION,
+  snapshot,
+  stateOf,
+  storedPreferences
+} from '@renderer/components/interpretation/__tests__/captionFixtures'
 import i18n from '@renderer/i18n/resolver'
 import type { CaptionSpeaker, InterpretationSnapshot } from '@shared/ai/interpretation'
 import { interpretationErrorCodes } from '@shared/ipc/errors/interpretation'
 import { IpcError } from '@shared/ipc/errors/IpcError'
 
-import { captionIpc, CLOCK, segment, SESSION, snapshot, stateOf, storedPreferences } from './captionFixtures'
-
-vi.mock('@renderer/ipc', async () => (await import('./captionFixtures')).captionIpc.module)
+vi.mock(
+  '@renderer/ipc',
+  async () => (await import('@renderer/components/interpretation/__tests__/captionFixtures')).captionIpc.module
+)
 // The menus, the sliders and what they store are what these tests are about.
 vi.unmock('@cherrystudio/ui')
 vi.unmock('@data/PreferenceService')

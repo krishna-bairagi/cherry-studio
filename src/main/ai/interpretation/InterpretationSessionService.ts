@@ -15,18 +15,20 @@ import {
   ServicePhase,
   toDisposable
 } from '@main/core/lifecycle'
-import type {
-  InterpretationDirection,
-  InterpretationEngineIdentity,
-  InterpretationEngineInfo,
-  InterpretationEngineStatus,
-  InterpretationGap,
-  InterpretationListeningState,
-  InterpretationPauseReason,
-  InterpretationPhase,
-  InterpretationSessionEvent,
-  InterpretationSessionState,
-  InterpretationSnapshot
+import { builtinPluginState, isBuiltinEnabled } from '@main/services/plugins/builtinPluginState'
+import {
+  LIVE_INTERPRETER_PLUGIN_ID,
+  type InterpretationDirection,
+  type InterpretationEngineIdentity,
+  type InterpretationEngineInfo,
+  type InterpretationEngineStatus,
+  type InterpretationGap,
+  type InterpretationListeningState,
+  type InterpretationPauseReason,
+  type InterpretationPhase,
+  type InterpretationSessionEvent,
+  type InterpretationSessionState,
+  type InterpretationSnapshot
 } from '@shared/ai/interpretation'
 import type { SpeechPcmChunk } from '@shared/ai/voice'
 import type { InterpretationErrorReason } from '@shared/ipc/errors/interpretation'
@@ -109,6 +111,11 @@ export class InterpretationSessionService extends BaseService {
     const power = application.get('PowerService')
     this.registerDisposable(power.onSuspend(() => this.handlePowerInterruption('system-sleep')))
     this.registerDisposable(power.onLockScreen(() => this.handlePowerInterruption('screen-locked')))
+    this.registerDisposable(
+      builtinPluginState.onChanged(() => {
+        if (this.session && !isBuiltinEnabled(LIVE_INTERPRETER_PLUGIN_ID)) this.end(this.session, { phase: 'stopped' })
+      })
+    )
     if (import.meta.env.DEV) {
       const { scriptedEngines } = await import('./scriptedEngine/scriptedEngines')
       for (const engine of scriptedEngines) this.registerDisposable(this.registerEngine(engine))
@@ -158,7 +165,7 @@ export class InterpretationSessionService extends BaseService {
 
   /** Rejects when the session is not admitted. Once it is, every outcome is a state event. */
   async start(input: InputFor<'ai.interpretation.session.start'>): Promise<InterpretationSessionState> {
-    if (!this.accepting) throw new InterpretationRuntimeError('service_stopped')
+    this.assertAccepting()
     if (this.admitting || this.session) throw new InterpretationRuntimeError('busy')
     const engine = this.engines.get(input.engineId)
     if (!engine) throw new InterpretationRuntimeError('engine_not_found')
@@ -167,9 +174,11 @@ export class InterpretationSessionService extends BaseService {
     try {
       const identity = await this.admit(engine, input.directions)
       const audio = await this.reserveAudio()
-      if (!this.accepting) {
+      try {
+        this.assertAccepting()
+      } catch (error) {
         audio.dispose()
-        throw new InterpretationRuntimeError('service_stopped')
+        throw error
       }
       const session: Session = {
         id: randomUUID(),
@@ -269,6 +278,11 @@ export class InterpretationSessionService extends BaseService {
     if (this.session?.id !== sessionId || !this.isListening() || this.listening === listening) return
     this.listening = listening
     this.publish(sessionId, { type: 'listening', listening })
+  }
+
+  private assertAccepting(): void {
+    if (!this.accepting) throw new InterpretationRuntimeError('service_stopped')
+    if (!isBuiltinEnabled(LIVE_INTERPRETER_PLUGIN_ID)) throw new InterpretationRuntimeError('plugin_disabled')
   }
 
   /** Rejects with the reason why the engine cannot interpret these directions now. */

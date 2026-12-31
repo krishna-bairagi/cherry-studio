@@ -13,16 +13,16 @@ import {
   PopoverContent,
   PopoverTrigger
 } from '@cherrystudio/ui'
+import type { CaptionSession } from '@renderer/components/interpretation/captionSession'
+import type { CaptionLookControls } from '@renderer/components/interpretation/useCaptionLook'
 import { cn } from '@renderer/utils/style'
 import type { InterpretationDirection, InterpretationSessionState } from '@shared/ai/interpretation'
 import type { InterpretationCaptionContent } from '@shared/data/preference/preferenceTypes'
 
 import { CaptionMessageIcon, type CaptionMessage } from './CaptionNoticeBar'
-import type { CaptionSession } from './captionSession'
 import { CaptionStylePanel } from './CaptionStylePanel'
 import { formatDuration } from './formatDuration'
 import { useCaptionLanguages } from './useCaptionLanguages'
-import type { CaptionLookControls } from './useCaptionLook'
 
 export type CaptionPanel = 'language' | 'content' | 'style'
 type ActiveState = Exclude<InterpretationSessionState, { phase: 'idle' }>

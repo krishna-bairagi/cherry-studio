@@ -2,10 +2,14 @@ import type { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Slider } from '@cherrystudio/ui'
+import {
+  type CaptionRange,
+  captionStyle,
+  LOOK_LIMITS,
+  presetLook
+} from '@renderer/components/interpretation/captionStyle'
+import type { CaptionLookControls } from '@renderer/components/interpretation/useCaptionLook'
 import type { InterpretationCaptionPreset } from '@shared/data/preference/preferenceTypes'
-
-import { type CaptionRange, captionStyle, LOOK_LIMITS, presetLook } from './captionStyle'
-import type { CaptionLookControls } from './useCaptionLook'
 
 const PRESETS: readonly { readonly value: InterpretationCaptionPreset; readonly labelKey: string }[] = [
   { value: 'dark', labelKey: 'interpretation.caption.style.preset_dark' },

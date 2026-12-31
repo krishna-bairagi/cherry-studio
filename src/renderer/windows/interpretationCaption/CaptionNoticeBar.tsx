@@ -2,12 +2,12 @@ import { LoaderCircle, type LucideIcon, Mic, MicOff, Pause, TriangleAlert } from
 import { type FC, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ERROR_KEYS } from '@renderer/components/interpretation/captionErrors'
+import type { CaptionSession } from '@renderer/components/interpretation/captionSession'
 import { cn } from '@renderer/utils/style'
 import type { InterpretationErrorReason } from '@shared/ipc/errors/interpretation'
 
-import { ERROR_KEYS } from './captionErrors'
 import { type CaptionNotice, captionNotice } from './captionNotice'
-import type { CaptionSession } from './captionSession'
 
 export interface CaptionMessage {
   readonly icon: LucideIcon
