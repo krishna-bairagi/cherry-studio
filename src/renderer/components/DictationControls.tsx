@@ -81,7 +81,7 @@ export function DictationControls({
         <span role="status" className="text-xs text-muted-foreground">
           {t(
             snapshot.error &&
-              ['no_speech', 'microphone_unavailable', 'microphone_unreadable', 'recording_failed'].includes(
+              ['busy', 'no_speech', 'microphone_unavailable', 'microphone_unreadable', 'recording_failed'].includes(
                 snapshot.error
               )
               ? `settings.voice.status.${snapshot.error}`
