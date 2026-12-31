@@ -11,6 +11,7 @@ import type {
 import type {
   PluginEventToken,
   SettingsFieldSchema,
+  SettingsHostEntry,
   SettingsTopic,
   SettingsTopicValue,
   VcsCommitReview
@@ -59,7 +60,7 @@ export interface SurfaceDeclaration {
   readonly settings?: SettingsLabels & {
     /** Each topic gets its own page. The plugin's page then lists them and moves permissions to a page of their own. */
     readonly topics?: readonly SettingsTopic[]
-    readonly schema: readonly SettingsFieldSchema[]
+    readonly schema: readonly (SettingsFieldSchema | SettingsHostEntry)[]
   }
   readonly badge?: Contribution
   readonly summary?: Contribution
