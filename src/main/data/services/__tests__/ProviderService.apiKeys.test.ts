@@ -127,6 +127,27 @@ describe('ProviderService API keys', () => {
     })
   })
 
+  it('gives each key a durable revision that rotates only when its value is replaced', async () => {
+    await seedProvider()
+
+    providerService.updateApiKey('openai', 'key-a', { label: 'Renamed' })
+    const afterLabel = (await readApiKeys()).find((entry) => entry.id === 'key-a')!
+    // A legacy entry gains a revision on its first write; a label edit must not rotate it.
+    expect(afterLabel.revision).toEqual(expect.any(String))
+
+    providerService.updateApiKey('openai', 'key-a', { isEnabled: false })
+    const afterToggle = (await readApiKeys()).find((entry) => entry.id === 'key-a')!
+    expect(afterToggle.revision).toBe(afterLabel.revision)
+
+    providerService.updateApiKey('openai', 'key-a', { key: 'sk-rotated' })
+    const afterRotate = (await readApiKeys()).find((entry) => entry.id === 'key-a')!
+    expect(afterRotate.revision).toEqual(expect.any(String))
+    expect(afterRotate.revision).not.toBe(afterLabel.revision)
+
+    // Another entry keeps its own revision: rotations are per credential, not per provider.
+    expect((await readApiKeys()).find((entry) => entry.id === 'key-b')!.revision).toBeUndefined()
+  })
+
   it('preserves independent fields changed by successive API key updates', async () => {
     await seedProvider()
 

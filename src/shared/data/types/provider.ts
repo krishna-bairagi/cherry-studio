@@ -65,6 +65,14 @@ export const ApiKeyEntrySchema = z.object({
   key: z.string().trim().min(1),
   /** User-friendly label */
   label: z.string().optional(),
+  /**
+   * Durable opaque revision, rotated whenever this entry's key value is replaced
+   * (including an in-place edit that keeps the same `id`). Never derived from key
+   * material: model-check evidence compares it to decide whether a past result still
+   * describes the current credential. Absent on rows written before it existed; the
+   * first write backfills one.
+   */
+  revision: z.string().optional(),
   /** Whether this key is enabled */
   isEnabled: z.boolean()
 })

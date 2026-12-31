@@ -190,8 +190,17 @@ function normalizeApiKeyEntry(entry: ApiKeyEntry): ApiKeyEntry {
     id: entry.id,
     key,
     ...(entry.label ? { label: entry.label } : {}),
+    revision: entry.revision ?? uuidv4(),
     isEnabled: entry.isEnabled
   }
+}
+
+/**
+ * Backfill a durable credential revision on an entry that predates it, leaving a
+ * present revision untouched so a past model-check result stays current across writes.
+ */
+function withKeyRevision(entry: ApiKeyEntry): ApiKeyEntry {
+  return entry.revision ? entry : { ...entry, revision: uuidv4() }
 }
 
 function normalizeApiKeyEntries(apiKeys: ApiKeyEntry[]): ApiKeyEntry[] {
@@ -783,9 +792,11 @@ class ProviderService {
 
       const updatedKeys = [...existingKeys, newEntry]
 
+      const revisionedKeys = updatedKeys.map(withKeyRevision)
+
       const [updated] = tx
         .update(userProviderTable)
-        .set({ apiKeys: updatedKeys })
+        .set({ apiKeys: revisionedKeys })
         .where(eq(userProviderTable.providerId, providerId))
         .returning()
         .all()
@@ -888,10 +899,15 @@ class ProviderService {
           return entry
         }
 
+        // Replacing the key value rotates the credential revision, so evidence gathered
+        // against the previous credential can be told apart from the current one. Label
+        // and enablement edits keep it.
+        const rotatesCredential = Boolean(nextKeyValue) && nextKeyValue !== entry.key
         const updatedEntry = {
           ...entry,
           ...(updates.isEnabled !== undefined ? { isEnabled: updates.isEnabled } : {}),
-          ...(nextKeyValue ? { key: nextKeyValue } : {})
+          ...(nextKeyValue ? { key: nextKeyValue } : {}),
+          ...(rotatesCredential ? { revision: uuidv4() } : {})
         }
 
         if (updates.label !== undefined) {
